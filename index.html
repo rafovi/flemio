@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flemio — кав'ярня та десерти, Київ</title>
+<meta name="description" content="Flemio — кава, чай і десерти в Києві. П'ять кав'ярень і замовлення наперед: приходите — все вже готово.">
+<meta name="theme-color" content="#F2E8DA">
+<script>(function(){var w=innerWidth,d=document.documentElement,mouse=matchMedia('(hover: hover)').matches;function s(){d.style.setProperty('--vh',innerHeight/100+'px')}s();addEventListener('resize',function(){if(mouse||innerWidth!==w){w=innerWidth;s()}})})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Manrope:wght@500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="css/style.css?v=9">
+</head>
+<body class="locked">
+
+<!-- Заставка -->
+<div id="intro" aria-hidden="true">
+  <button class="skip" type="button">Пропустити</button>
+</div>
+
+<!-- Шапка -->
+<header class="nav">
+  <a class="brand" href="#menu" aria-label="Flemio — на головну">
+    <svg class="mark" viewBox="0 0 36 36" aria-hidden="true">
+      <path class="steam s1" d="M14 12.5c-1.6-1.7-1.6-3.3 0-5s1.6-3.3 0-5"/>
+      <path class="steam s2" d="M19.5 12.5c-1.6-1.7-1.6-3.3 0-5s1.6-3.3 0-5"/>
+      <path class="cup" d="M7.5 16h19l-1.6 11.2a3.6 3.6 0 0 1-3.6 3.1h-8.6a3.6 3.6 0 0 1-3.6-3.1z"/>
+      <path class="cup" d="M26.2 18.4h1.6a3.1 3.1 0 0 1 0 6.2h-2.4"/>
+    </svg>
+    <span class="word"><span>F</span><span>l</span><span>e</span><span>m</span><span>i</span><span>o</span></span>
+  </a>
+
+  <div class="nav-right">
+    <nav class="links" aria-label="Розділи">
+      <a href="#menu">Меню</a>
+      <a href="#about">Про нас</a>
+      <a href="#places">Кав'ярні</a>
+    </nav>
+    <button type="button" class="cart-btn" id="cartBtn" aria-label="Кошик, товарів: 0">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+      <span class="badge" id="badge">0</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- Головний екран -->
+  <section id="menu" class="hero" aria-roledescription="карусель" aria-label="Меню Flemio">
+    <div class="reveal" aria-hidden="true"></div>
+    <div class="rings" aria-hidden="true"></div>
+    <div class="bits" aria-hidden="true"></div>
+    <div class="arc" aria-hidden="true"></div>
+
+    <nav class="tabs" aria-label="Категорії меню">
+      <span class="tab-hl" aria-hidden="true"></span>
+      <button type="button" class="tab active" data-cat="0" aria-pressed="true">Кава</button>
+      <button type="button" class="tab" data-cat="1" aria-pressed="false">Чай</button>
+      <button type="button" class="tab" data-cat="2" aria-pressed="false">Десерти</button>
+    </nav>
+
+    <div class="info">
+      <h1 id="title" aria-live="polite"></h1>
+      <p id="desc" class="desc"></p>
+      <button type="button" class="add add-main" data-add>
+        <span class="add-plus" aria-hidden="true">+</span><span>Додати</span><span class="add-price"></span>
+      </button>
+    </div>
+
+    <div class="count" id="count" aria-hidden="true">01</div>
+
+    <div class="controls">
+      <button type="button" class="round" id="prev" aria-label="Попередня позиція">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </button>
+      <button type="button" class="round" id="next" aria-label="Наступна позиція">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="add add-ph" data-add>
+        <span class="add-plus" aria-hidden="true">+</span><span>Додати</span><span class="add-price"></span>
+      </button>
+      <button type="button" class="auto" id="auto" aria-pressed="true" aria-label="Автогортання">
+        <span class="ring"><i class="pause"></i><i class="play"></i></span>
+        <span class="lbl">Автогортання</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Про нас -->
+  <section id="about" class="about">
+    <div class="wrap">
+      <p class="eyebrow rv">Про нас</p>
+      <h2 class="h2 rv">Маленька кав'ярня з&nbsp;великою любов'ю до&nbsp;деталей</h2>
+
+      <div class="about-grid">
+        <div class="about-text rv">
+          <p>Flemio з'явилася у&nbsp;2019 році на Подолі як кав'ярня на шість столиків. Сьогодні нас п'ятеро в&nbsp;різних районах Києва, але підхід не&nbsp;змінився.</p>
+          <p>Ми обсмажуємо зерно невеликими партіями, печемо десерти щоранку на власній кухні й&nbsp;пам'ятаємо, яку каву ви любите.</p>
+        </div>
+        <div class="about-photos" aria-hidden="true">
+          <div class="ph ph1 photo rv"><img src="img/about-barista.webp?v=1" alt="" loading="lazy" decoding="async"></div>
+          <div class="ph ph2 photo rv"><img src="img/about-interior.webp?v=1" alt="" loading="lazy" decoding="async"></div>
+          <div class="ph ph3 photo rv"><img src="img/about-pastry.webp?v=2" alt="" loading="lazy" decoding="async"></div>
+        </div>
+      </div>
+
+      <ul class="facts">
+        <li class="rv"><b>5</b><span>кав'ярень у&nbsp;Києві</span></li>
+        <li class="rv"><b>2019</b><span>рік, коли ми відкрилися</span></li>
+        <li class="rv"><b>100%</b><span>десертів печемо самі</span></li>
+        <li class="rv"><b>15&nbsp;хв</b><span>і&nbsp;замовлення вже чекає на вас</span></li>
+      </ul>
+
+      <div class="values">
+        <article class="val rv">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="9" ry="13" transform="rotate(30 16 16)"/><path d="M12 6c4 6-4 14 0 20" transform="rotate(30 16 16)"/></svg>
+          <h3>Своє обсмаження</h3>
+          <p>Зерно зі спешелті-ферм, обсмажуємо щотижня, тому кава завжди свіжа.</p>
+        </article>
+        <article class="val rv">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 22c0-7 5-12 11-12s11 5 11 12z"/><path d="M3 22h26M11 14l-2 8M16 12v10M21 14l2 8"/></svg>
+          <h3>Десерти щоранку</h3>
+          <p>Круасани, тірамісу та сінабони готуємо самі — без заморозки.</p>
+        </article>
+        <article class="val rv">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="11"/><path d="M16 10v7l5 3M12 3h8"/></svg>
+          <h3>Замовлення наперед</h3>
+          <p>Замовте на сайті, назвіть номер бариста — і заберіть без черги.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Кав'ярні -->
+  <section id="places" class="places">
+    <div class="wrap">
+      <p class="eyebrow rv">Наші кав'ярні</p>
+      <h2 class="h2 rv">П'ять адрес у&nbsp;Києві</h2>
+      <div class="places-grid">
+        <ul class="plist" id="plist"></ul>
+        <div class="map-box rv">
+          <div id="map" role="region" aria-label="Карта кав'ярень Flemio"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <a class="foot-logo" href="#menu">Flemio</a>
+      <nav class="foot-links" aria-label="Розділи">
+        <a href="#menu">Меню</a>
+        <a href="#about">Про нас</a>
+        <a href="#places">Кав'ярні</a>
+        <button type="button" data-open-cart>Кошик</button>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>Кава, чай і десерти · Київ</span>
+      <span>© 2026 Flemio · демо-проєкт для портфоліо · фото: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a></span>
+    </div>
+  </div>
+</footer>
+
+<!-- Кошик і замовлення -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-bg" data-close></div>
+  <aside class="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+    <header class="panel-head">
+      <button type="button" class="back" id="backBtn" aria-label="Назад">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      </button>
+      <h2 id="panelTitle">Кошик</h2>
+      <button type="button" class="x" data-close aria-label="Закрити">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+
+    <!-- Крок 1: кошик -->
+    <div class="step" data-step="cart">
+      <div class="step-body">
+        <ul class="lines" id="lines"></ul>
+        <div class="empty" id="empty">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+          <p>Кошик поки порожній</p>
+          <span>Оберіть каву, чай чи десерт у меню й натисніть «Додати».</span>
+          <button type="button" class="btn ghost" id="toMenu">До меню</button>
+        </div>
+      </div>
+      <footer class="step-foot" id="cartFoot">
+        <div class="sum"><span>Разом</span><b id="sum">0 ₴</b></div>
+        <button type="button" class="btn" id="toCheckout">Оформити</button>
+      </footer>
+    </div>
+
+    <!-- Крок 2: оформлення -->
+    <form class="step" data-step="checkout" id="form" novalidate>
+      <div class="step-body">
+        <div class="field">
+          <span class="flabel" id="ptLabel">Кав'ярня</span>
+          <div class="dd" id="dd">
+            <button type="button" class="dd-btn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="ptLabel ddVal">
+              <span id="ddVal" class="dd-val">Оберіть кав'ярню</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <ul class="dd-list" role="listbox" tabindex="-1" aria-labelledby="ptLabel"></ul>
+          </div>
+          <span class="err" data-err="point">Оберіть кав'ярню</span>
+        </div>
+
+        <div class="field">
+          <span class="flabel">Коли забрати</span>
+          <div class="seg" role="radiogroup" aria-label="Коли забрати">
+            <button type="button" role="radio" aria-checked="true" data-when="asap">Якнайшвидше <small>+10%</small></button>
+            <button type="button" role="radio" aria-checked="false" data-when="time">На час <small>+5%</small></button>
+          </div>
+          <p class="hint" id="asapHint"></p>
+          <div class="slots" id="slots" role="radiogroup" aria-label="Час"></div>
+          <span class="err" data-err="time">Оберіть час</span>
+        </div>
+
+        <label class="field">
+          <span class="flabel">Ім'я</span>
+          <input class="inp" name="name" autocomplete="given-name" placeholder="Як до вас звертатися" maxlength="40">
+          <span class="err" data-err="name">Вкажіть ім'я</span>
+        </label>
+
+        <label class="field">
+          <span class="flabel">Телефон</span>
+          <input class="inp" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+380 __ ___ __ __">
+          <span class="err" data-err="phone">Вкажіть номер повністю</span>
+        </label>
+
+        <div class="mini" id="mini"></div>
+      </div>
+      <footer class="step-foot">
+        <div class="adj" id="adj"></div>
+        <div class="sum"><span>До сплати в кав'ярні</span><b id="sum2">0 ₴</b></div>
+        <button type="submit" class="btn">Замовити</button>
+        <p class="demo">Демо-версія: замовлення нікуди не надсилається.</p>
+      </footer>
+    </form>
+
+    <!-- Крок 3: готово -->
+    <div class="step" data-step="done">
+      <div class="step-body done">
+        <div class="tick" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22"/><path d="m14 25 7 7 13-15"/></svg></div>
+        <p class="done-k">Номер замовлення</p>
+        <p class="done-num" id="doneNum">F-000</p>
+        <p class="done-txt" id="doneTxt"></p>
+        <ul class="done-list" id="doneList"></ul>
+        <p class="done-note">Назвіть цей номер бариста — ваше замовлення чекатиме на стійці видачі.</p>
+      </div>
+      <footer class="step-foot">
+        <button type="button" class="btn" id="doneBtn">Готово</button>
+        <p class="demo">Демо-версія: замовлення нікуди не надсилається.</p>
+      </footer>
+    </div>
+  </aside>
+</div>
+
+<script src="js/main.js?v=8"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+<script src="js/shop.js?v=7" defer></script>
+</body>
+</html>
