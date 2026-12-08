@@ -215,6 +215,7 @@ a{color:inherit;text-decoration:none}
 @media (hover:hover){.chip:hover{background:var(--brown);color:var(--cream)}.chip.dark:hover{background:#5a3a28;border-color:#5a3a28}}
 .map-box{border-radius:28px;overflow:hidden;min-height:560px;background:#e8e0d4;position:relative;z-index:0;isolation:isolate}
 #map{position:absolute;inset:0}
+#map iframe{display:block;width:100%;height:100%;border:0}
 .leaflet-container{font-family:var(--ui)}
 .pin{width:44px;height:44px}
 .pin span{display:grid;place-items:center;width:44px;height:44px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--brown);box-shadow:0 8px 16px -6px rgba(59,36,24,.6);transition:transform .3s var(--ease),background-color .3s}

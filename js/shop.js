@@ -376,14 +376,19 @@
   function updOpen() { plEls.forEach(function (el, i) { var s = el.querySelector('.pl-open'); s.textContent = openLabel(POINTS[i]); s.classList.toggle('on', isOpen(POINTS[i])); }); }
   updOpen(); setInterval(updOpen, 60000);
 
-  var map = null, pins = [], activeI = -1;
-  function selectPoint(i, fly) {
+  /* Карта Google (код embed-maps.org): одна кав'ярня за раз, вибір у списку перемикає карту */
+  var mapReady = false, activeI = 0;
+  function gmap(i) {
+    var p = POINTS[i];
+    return 'https://maps.google.com/maps?q=' + p.ll[0] + ',' + p.ll[1] + '&t=m&z=15&ie=UTF8&iwloc=B&output=embed';
+  }
+  function selectPoint(i) {
     activeI = i;
     plEls.forEach(function (el, j) { el.classList.toggle('active', j === i); });
-    if (!map) return;
-    pins.forEach(function (m, j) { var el = m.getElement(); if (el) el.classList.toggle('active', j === i); });
-    if (fly) map.flyTo(POINTS[i].ll, 15, { duration: RM ? 0 : 0.9 });
-    pins[i].openPopup();
+    if (!mapReady) return;
+    var fr = document.querySelector('#map iframe');
+    fr.title = 'Flemio ' + POINTS[i].name + ' на карті';
+    fr.src = gmap(i);
   }
   plist.addEventListener('click', function (e) {
     var ob = e.target.closest('[data-order]');
@@ -395,26 +400,11 @@
     if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('pl')) { selectPoint(+e.target.getAttribute('data-i'), true); e.preventDefault(); }
   });
 
-  var CUP = '<svg viewBox="0 0 24 24"><path d="M5 10h12l-1 7.5a2.5 2.5 0 0 1-2.5 2H8.5a2.5 2.5 0 0 1-2.5-2z"/><path d="M16.8 11.5h1a2 2 0 0 1 0 4h-1.6"/><path d="M9 7.5c-.9-1-.9-2 0-3M12.5 7.5c-.9-1-.9-2 0-3"/></svg>';
   function initMap() {
-    if (map || !window.L) {
-      if (!window.L) document.getElementById('map').innerHTML = '<p style="padding:24px;font-size:15px">Карта не завантажилася. Адреси — у списку зліва.</p>';
-      return;
-    }
-    var touch = matchMedia('(hover: none)').matches;
-    map = L.map('map', { scrollWheelZoom: false, dragging: !touch, zoomControl: true, attributionControl: true });
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
-    }).addTo(map);
-    pins = POINTS.map(function (p, i) {
-      var m = L.marker(p.ll, { icon: L.divIcon({ className: 'pin', html: '<span>' + CUP + '</span>', iconSize: [44, 44], iconAnchor: [22, 44], popupAnchor: [0, -46] }), title: p.name, keyboard: false })
-        .addTo(map)
-        .bindPopup('<b>' + p.name + '</b><br>' + p.addr + '<br>' + hm(p.open) + '–' + hm(p.close));
-      m.on('click', function () { selectPoint(i, false); });
-      return m;
-    });
-    map.fitBounds(L.latLngBounds(POINTS.map(function (p) { return p.ll; })), { padding: [50, 50] });
-    new ResizeObserver(function () { map.invalidateSize(); }).observe(document.getElementById('map'));
+    if (mapReady) return;
+    document.getElementById('map').innerHTML = '<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>';
+    mapReady = true;
+    selectPoint(activeI);
   }
   var mapIO = new IntersectionObserver(function (es) {
     if (es[0].isIntersecting) { mapIO.disconnect(); initMap(); }
